@@ -71,7 +71,7 @@ class AppointenentSchedualCubit extends Cubit<AppointenentSchedualState> {
 
   String? get selectedDay => _selectedDay;
 
-  Future<void> bookAppointment({
+  Future<String?> bookAppointment({
     required dynamic data,
     required String path,
   }) async {
@@ -80,24 +80,36 @@ class AppointenentSchedualCubit extends Cubit<AppointenentSchedualState> {
     final result = await bookAppointmentRepository.createAppointment(
         path: path, body: data);
 
-    result.fold(
-      (error) => emit(AppointmentBookingError(error)),
-      (_) => emit(AppointmentBookingSuccess()),
+    return result.fold(
+      (error) {
+        emit(AppointmentBookingError(error));
+        return error;
+      },
+      (_) {
+        emit(AppointmentBookingSuccess());
+        return null;
+      },
     );
   }
 
   final AddPaymentRepo addPaymentRepo;
 
-  Future<void> addPayment({
+  Future<String?> addPayment({
     required dynamic data,
     required String path,
   }) async {
     emit(AddPaymentLoading());
 
     final result = await addPaymentRepo.addPayment(path, data);
-    result.fold(
-      (error) => emit(AddPaymentError(error: error)),
-      (response) => emit(AddPaymentSuccess(status:  response.message.toString())),
+    return result.fold(
+      (error) {
+        emit(AddPaymentError(error: error));
+        return error;
+      },
+      (response) {
+        emit(AddPaymentSuccess(status: response.message.toString()));
+        return null;
+      },
     );
   }
 }

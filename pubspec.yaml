@@ -11,52 +11,44 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   # For storing data locally.
   shared_preferences: ^2.2.2
   # For theming.
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
   # For image handling.
   flutter_svg: ^2.0.9
-  cached_network_image: ^3.3.1
+  cached_network_image: ^4.1.1
   # For app deployment.
   flutter_native_splash: ^2.0.2
   flutter_launcher_icons: ^0.14.1
   # For Loading.
-  shimmer: ^3.0.0
+  shimmer: ^4.0.0
   # For networking.
   dio: ^5.4.0
   # For state Management & Logic.
-  flutter_bloc: ^8.1.3
+  flutter_bloc: ^9.1.2
   # For responsivity.
   flutter_screenutil: ^5.9.0
   # For dependency injection.
-  get_it: ^8.0.2
+  get_it: ^9.3.0
   # For more return types.
   dartz: ^0.10.1
   # For secured cahce.
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^11.2.0
   # Firebase dependencies.
-  firebase_core: ^3.8.0
-  firebase_crashlytics: ^4.1.5
-  firebase_messaging: ^15.1.5
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
+  firebase_messaging: ^17.1.0
   # Pin code input (OTP) text field.
-  pinput: ^5.0.0
+  pinput: ^7.0.0
   # Flutter integration for Supabase.
   supabase_flutter: ^2.8.1
   # Secure authentication system for signing in with a Google account.
-  google_sign_in: ^6.2.2
+  google_sign_in: ^7.2.0
   image_picker: ^1.1.2
-  permission_handler: ^12.0.0+1
+  permission_handler: ^13.1.1
   intl: ^0.20.2
-  # for payment.
-  pay_with_paymob: ^1.4.0
-  url_launcher: ^6.2.5
-
-
-
-
-
 # An extension for generating assets file located in helpers folder.
 flutter_assets:
   assets_path: assets/
@@ -76,8 +68,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^5.0.0
-  device_preview: ^1.2.0
+  flutter_lints: ^6.0.0
+  device_preview: ^3.0.0
 
 flutter:
 

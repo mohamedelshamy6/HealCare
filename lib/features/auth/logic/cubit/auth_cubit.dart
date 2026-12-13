@@ -59,18 +59,20 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  Future<void> addDoctorAvailability(String path, dynamic data) async {
+  Future<String?> addDoctorAvailability(String path, dynamic data) async {
     emit(DoctorAvailabilityLoading());
     final result = await doctorAvailabilityRepo.addDoctorAvailability(
       path,
       data,
     );
-    result.fold(
+    return result.fold(
       ((error) {
         emit(DoctorAvailabilityFailure(error: error));
+        return error;
       }),
       ((response) {
         emit(DoctorAvailabilitySuccess(response: response));
+        return null;
       }),
     );
   }

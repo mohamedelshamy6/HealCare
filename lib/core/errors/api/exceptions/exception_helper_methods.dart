@@ -6,7 +6,7 @@ import 'api_exception.dart';
 class ExceptionHelperMethods {
   ExceptionHelperMethods._();
 
-  static handleDioExceptionsTypes(DioException e) {
+  static Never handleDioExceptionsTypes(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
         throwApiException(noInternetErrorMessage);
@@ -24,10 +24,12 @@ class ExceptionHelperMethods {
         badResponseErrorHandle(e);
       case DioExceptionType.connectionError:
         throwApiException(noInternetErrorMessage);
+      case DioExceptionType.transformTimeout:
+        throwApiException(connectionErrorMessage);
     }
   }
 
-  static void badResponseErrorHandle(DioException e) {
+  static Never badResponseErrorHandle(DioException e) {
     switch (e.response?.statusCode) {
       case 400:
         badResponseExceptionThrow(e);
@@ -56,7 +58,7 @@ class ExceptionHelperMethods {
     }
   }
 
-  static void badResponseExceptionThrow(DioException e) {
+  static Never badResponseExceptionThrow(DioException e) {
     if (e.response != null || e.response!.data != null) {
       if (e.response!.data is String) {
         throw ApiException(
@@ -74,7 +76,7 @@ class ExceptionHelperMethods {
     }
   }
 
-  static void throwApiException(Map<String, dynamic> error) {
+  static Never throwApiException(Map<String, dynamic> error) {
     throw ApiException(
       errorModel: ErrorModel.fromJson(error),
     );

@@ -77,12 +77,26 @@ class _DoctorContinueSignupScreenState
         }
         if (state is SignUpSuccess) {
           Navigator.pop(context);
-          CacheHelper().saveSecuredData(
-              key: 'accessToken', value: state.signUpModel!.accessToken!);
-          CacheHelper().saveSecuredData(
-              key: 'refreshToken', value: state.signUpModel!.refreshToken!);
-          CacheHelper()
-              .saveData(key: 'doctor_Id', value: state.signUpModel!.user!.id);
+          final signUp = state.signUpModel;
+          final user = signUp?.user;
+          if (user?.id == null) {
+            HelperMethods.showCustomSnackBarError(
+                context, 'Unable to create the account. Please try again.');
+            return;
+          }
+          if (signUp?.accessToken == null || signUp?.refreshToken == null) {
+            HelperMethods.showCustomSnackBarSuccess(
+                context, 'Check your email to confirm your account.');
+            Navigator.pushNamedAndRemoveUntil(
+                context, Routes.loginScreen, (route) => false,
+                arguments: 'doctor');
+            return;
+          }
+          await CacheHelper()
+              .saveSecuredData(key: 'accessToken', value: signUp!.accessToken!);
+          await CacheHelper().saveSecuredData(
+              key: 'refreshToken', value: signUp.refreshToken!);
+          await CacheHelper().saveData(key: 'doctor_Id', value: user!.id);
 
           if (image != null) {
             final imagePath = 'doctor/${widget.name}/profile.png';
@@ -102,10 +116,10 @@ class _DoctorContinueSignupScreenState
             });
           }
 
-          context.read<DoctorsCubit>().addDoctor(
+          final addDoctorError = await context.read<DoctorsCubit>().addDoctor(
             '${AppConstants.baseRestUrl}doctors',
             {
-              'id': state.signUpModel?.user?.id,
+              'id': user.id,
               'email': widget.email,
               'name': widget.name,
               'education': educationController.text,
@@ -117,50 +131,53 @@ class _DoctorContinueSignupScreenState
               'bio': biographyController.text,
               'image': imageUrl,
             },
-          ).then((value) async {
-            String formatTime(String t) {
-              final n = int.tryParse(t) ?? 0;
-              return '${n.toString().padLeft(2, '0')}:00';
-            }
+          );
+          if (addDoctorError != null) {
+            if (!context.mounted) return;
+            HelperMethods.showCustomSnackBarError(context, addDoctorError);
+            return;
+          }
 
-            final doctor = DoctorsModel(
-              id: state.signUpModel!.user!.id,
-              name: widget.name,
-              email: state.signUpModel!.user!.email,
-              image: imageUrl,
-              specialization: specializationSelectedValue,
-              bio: biographyController.text,
-              address: addressController.text,
-              experience: experienceController.text,
-              education: educationController.text,
-              gender: genderSelectedValue,
-            );
-            await UserCacheHelper.cacheDoctorData(doctor);
-            await context.read<AuthCubit>().addDoctorAvailability(
-              '${AppConstants.baseRestUrl}rpc/add_weekly_doctor_availability',
-              {
-                'doctor_id_input': state.signUpModel?.user?.id,
-                'start_time_input': formatTime(fromTimeController.text),
-                'end_time_input': formatTime(toTimeController.text),
-              },
-            );
+          String formatTime(String t) {
+            final n = int.tryParse(t) ?? 0;
+            return '${n.toString().padLeft(2, '0')}:00';
+          }
 
-            if (!mounted) return;
-            await CacheHelper()
-                .saveData(key: 'doctor_Id', value: state.signUpModel?.user?.id);
-            await CacheHelper().saveData(
-                key: 'userId',
-                value: state.signUpModel?.user?.id); 
-            await CacheHelper().saveData(key: 'role', value: 'doctor');
-            Navigator.pushNamedAndRemoveUntil(
-                context, Routes.bottomNavBar, (route) => false,
-                arguments: 'doctor');
-            CacheHelper().saveData(key: 'role', value: 'doctor');
-          }).onError((_, error) {
-            HelperMethods.showCustomSnackBarError(
-                context, ErrorMessages.errorMessage(error.toString()));
-            return null;
-          });
+          final doctor = DoctorsModel(
+            id: user.id,
+            name: widget.name,
+            email: user.email,
+            image: imageUrl,
+            specialization: specializationSelectedValue,
+            bio: biographyController.text,
+            address: addressController.text,
+            experience: experienceController.text,
+            education: educationController.text,
+            gender: genderSelectedValue,
+          );
+          await UserCacheHelper.cacheDoctorData(doctor);
+          final availabilityError =
+              await context.read<AuthCubit>().addDoctorAvailability(
+            '${AppConstants.baseRestUrl}rpc/add_weekly_doctor_availability',
+            {
+              'doctor_id_input': user.id,
+              'start_time_input': formatTime(fromTimeController.text),
+              'end_time_input': formatTime(toTimeController.text),
+            },
+          );
+          if (availabilityError != null) {
+            if (!context.mounted) return;
+            HelperMethods.showCustomSnackBarError(context, availabilityError);
+            return;
+          }
+
+          if (!mounted) return;
+          await CacheHelper().saveData(key: 'doctor_Id', value: user.id);
+          await CacheHelper().saveData(key: 'userId', value: user.id);
+          await CacheHelper().saveData(key: 'role', value: 'doctor');
+          Navigator.pushNamedAndRemoveUntil(
+              context, Routes.bottomNavBar, (route) => false,
+              arguments: 'doctor');
         }
         if (state is SignUpFailure) {
           Navigator.pop(context);

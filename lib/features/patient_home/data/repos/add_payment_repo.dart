@@ -8,12 +8,11 @@ class AddPaymentRepo {
 
   AddPaymentRepo(this.apiServices);
 
-
   Future<Either<String, AddPaymentModel>> addPayment(
       String path, Map<String, dynamic> data) async {
     try {
       final response = await apiServices.post(path, data: data);
-      return Right(response);
+      return Right(AddPaymentModel.fromJson(response));
     } on ApiException catch (e) {
       return Left(e.errorModel.message ?? 'Failed to add payment');
     } catch (e) {

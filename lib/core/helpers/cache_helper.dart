@@ -7,9 +7,7 @@ class CacheHelper {
 
   Future init() async {
     sharedPreferences = await SharedPreferences.getInstance();
-    AndroidOptions getAndroidOptions() => const AndroidOptions(
-          encryptedSharedPreferences: true,
-        );
+    AndroidOptions getAndroidOptions() => const AndroidOptions();
     IOSOptions getIOSOptions() =>
         const IOSOptions(accessibility: KeychainAccessibility.first_unlock);
 

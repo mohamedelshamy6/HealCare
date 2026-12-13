@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../errors/api/exceptions/exception_helper_methods.dart';
+import '../config/supabase_config.dart';
 import '../helpers/helper_methods.dart';
 import 'api_services.dart';
 
@@ -17,8 +18,7 @@ class DioHandler extends ApiServices {
         'Accept': 'application/json',
         'Connection': 'keep-alive',
         'Accept-Encoding': 'gzip, deflate, br',
-        'apikey':
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmdGl2eXhvdGZhdmp2cnVrYnRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI5NDEwNDIsImV4cCI6MjA0ODUxNzA0Mn0.lV9hHj2M12KpWO1mINsfmw-uOH43ki99pTp16Xk23XQ',
+        'apikey': SupabaseConfig.publishableKey,
       },
     );
     dio = Dio(baseOptions);
@@ -54,7 +54,7 @@ class DioHandler extends ApiServices {
       );
       return response.data;
     } on DioException catch (e) {
-      throw ExceptionHelperMethods.handleDioExceptionsTypes(e);
+      ExceptionHelperMethods.handleDioExceptionsTypes(e);
     }
   }
 
@@ -75,7 +75,7 @@ class DioHandler extends ApiServices {
       );
       return response.data;
     } on DioException catch (e) {
-      throw ExceptionHelperMethods.handleDioExceptionsTypes(e);
+      ExceptionHelperMethods.handleDioExceptionsTypes(e);
     }
   }
 
@@ -96,7 +96,7 @@ class DioHandler extends ApiServices {
       );
       return response.data;
     } on DioException catch (e) {
-      throw ExceptionHelperMethods.handleDioExceptionsTypes(e);
+      ExceptionHelperMethods.handleDioExceptionsTypes(e);
     }
   }
 
@@ -117,7 +117,7 @@ class DioHandler extends ApiServices {
       );
       return response.data;
     } on DioException catch (e) {
-      throw ExceptionHelperMethods.handleDioExceptionsTypes(e);
+      ExceptionHelperMethods.handleDioExceptionsTypes(e);
     }
   }
 
@@ -137,7 +137,7 @@ class DioHandler extends ApiServices {
       );
       return response.data;
     } on DioException catch (e) {
-      throw ExceptionHelperMethods.handleDioExceptionsTypes(e);
+      ExceptionHelperMethods.handleDioExceptionsTypes(e);
     }
   }
 }

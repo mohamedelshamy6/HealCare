@@ -23,7 +23,7 @@ class PatientsCubit extends Cubit<PatientsState> {
     });
   }
 
-  Future<void> addPatient(
+  Future<String?> addPatient(
     String path,
     dynamic data,
   ) async {
@@ -32,6 +32,12 @@ class PatientsCubit extends Cubit<PatientsState> {
       path,
       data,
     );
-    response.fold((error) {}, (success) {});
+    return response.fold(
+      (error) {
+        emit(PatientsFailure(error: error));
+        return error;
+      },
+      (_) => null,
+    );
   }
 }

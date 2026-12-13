@@ -133,12 +133,15 @@ class DoctorsCubit extends Cubit<DoctorsState> {
     }
   }
 
-  Future<void> addDoctor(String path, dynamic data) async {
+  Future<String?> addDoctor(String path, dynamic data) async {
     emit(DoctorsLoading());
     final response = await doctorsRepo.addDoctor(path, data);
-    response.fold(
-      (error) {},
-      (success) {},
+    return response.fold(
+      (error) {
+        emit(DoctorsFailure(error: error));
+        return error;
+      },
+      (_) => null,
     );
   }
 

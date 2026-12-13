@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heal_care/core/helpers/helper_methods.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/config/supabase_config.dart';
 import 'firebase_options.dart';
 import 'heal_care.dart';
 import 'core/dependency_injection/dependency_injection.dart';
@@ -24,11 +25,9 @@ void main() async {
     Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     ),
-    
     Supabase.initialize(
-      url: 'https://hftivyxotfavjvrukbts.supabase.co',
-      anonKey:
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmdGl2eXhvdGZhdmp2cnVrYnRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI5NDEwNDIsImV4cCI6MjA0ODUxNzA0Mn0.lV9hHj2M12KpWO1mINsfmw-uOH43ki99pTp16Xk23XQ',
+      url: SupabaseConfig.projectUrl,
+      publishableKey: SupabaseConfig.publishableKey,
     ),
   ]);
   await HelperMethods.checkAndRefreshToken();

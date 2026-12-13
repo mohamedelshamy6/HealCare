@@ -24,6 +24,7 @@ import 'package:heal_care/features/patient_home/data/repos/book_appointment_repo
 import 'package:heal_care/features/patient_home/data/repos/payment_history_repo.dart';
 import 'package:heal_care/features/patient_profile/logic/profile_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/supabase_config.dart';
 import '../../features/auth/data/repos/doctors_repo.dart';
 import '../../features/auth/data/repos/login_repo.dart';
 import '../../features/auth/data/repos/patients_repo.dart';
@@ -38,8 +39,8 @@ class DependencyInjection {
     // Dio & ApiService
     getIt.registerLazySingleton<ApiServices>(() => DioHandler());
     getIt.registerLazySingleton<SupabaseClient>(() => SupabaseClient(
-          'https://hftivyxotfavjvrukbts.supabase.co',
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmdGl2eXhvdGZhdmp2cnVrYnRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI5NDEwNDIsImV4cCI6MjA0ODUxNzA0Mn0.lV9hHj2M12KpWO1mINsfmw-uOH43ki99pTp16Xk23XQ',
+          SupabaseConfig.projectUrl,
+          SupabaseConfig.publishableKey,
         ));
     getIt.registerLazySingleton<SupabaseWebSocketService>(
         () => SupabaseWebSocketService(getIt<SupabaseClient>()));

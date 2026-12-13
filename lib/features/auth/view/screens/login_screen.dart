@@ -44,15 +44,19 @@ class LoginScreen extends StatelessWidget {
                 }
                 if (state is LoginSuccess) {
                   Navigator.pop(context);
-                  CacheHelper().saveSecuredData(
+                  await CacheHelper().saveSecuredData(
                       key: 'accessToken',
                       value: state.loginModel!.accessToken!);
-                  CacheHelper().saveSecuredData(
+                  await CacheHelper().saveSecuredData(
                       key: 'refreshToken',
                       value: state.loginModel!.refreshToken!);
 
                   // Cache user data based on type
-                  if (state.loginModel!.user!.userMetadata!.type == 'doctor') {
+                  final actualRole =
+                      state.loginModel!.user!.userMetadata!.type == 'doctor'
+                          ? 'doctor'
+                          : 'patient';
+                  if (actualRole == 'doctor') {
                     final doctor = DoctorsModel(
                       id: state.loginModel!.user!.id,
                       name: state.loginModel!.user!.userMetadata!.name ?? '',
@@ -78,6 +82,7 @@ class LoginScreen extends StatelessWidget {
                     CacheHelper()
                         .saveData(key: 'doctorName', value: doctor.name);
                     CacheHelper().saveData(key: 'doctorId', value: doctor.id);
+                    CacheHelper().saveData(key: 'doctor_Id', value: doctor.id);
                   } else {
                     final patient = PatientsModel(
                       id: state.loginModel!.user!.id,
@@ -106,16 +111,18 @@ class LoginScreen extends StatelessWidget {
                     UserCacheHelper.cachePatientData(patient);
                     CacheHelper()
                         .saveData(key: 'patientName', value: patient.name);
+                    CacheHelper()
+                        .saveData(key: 'patient_Id', value: patient.id);
                   }
 
-                  state.loginModel!.user!.userMetadata!.type == 'doctor'
+                  actualRole == 'doctor'
                       ? Navigator.pushNamedAndRemoveUntil(
                           context, Routes.bottomNavBar, (route) => false,
                           arguments: 'doctor')
                       : Navigator.pushNamedAndRemoveUntil(
                           context, Routes.bottomNavBar, (route) => false,
                           arguments: 'patient');
-                  CacheHelper().saveData(key: 'role', value: type);
+                  CacheHelper().saveData(key: 'role', value: actualRole);
                   CacheHelper().saveData(
                       key: 'userId', value: state.loginModel!.user!.id);
                 }

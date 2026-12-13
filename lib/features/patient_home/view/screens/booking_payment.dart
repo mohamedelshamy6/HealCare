@@ -10,7 +10,6 @@ import 'package:heal_care/core/helpers/helper_methods.dart';
 import 'package:heal_care/core/helpers/spacing.dart';
 import 'package:heal_care/core/networking/supabase_web_socket_services.dart';
 import 'package:heal_care/core/routing/routes.dart';
-import 'package:heal_care/core/theme/app_colors.dart';
 import 'package:heal_care/core/theme/app_text_styles.dart';
 import 'package:heal_care/core/utils/payment_method_type.dart';
 import 'package:heal_care/core/widgets/custom_app_header.dart';
@@ -28,8 +27,6 @@ import 'package:heal_care/features/patient_home/view/widgets/payment_header.dart
 import 'package:heal_care/features/patient_home/view/widgets/payment_method.dart';
 import 'package:heal_care/features/patient_home/view/widgets/schedule_date.dart';
 import 'package:heal_care/features/patient_home/view/widgets/summary_section.dart';
-import 'package:pay_with_paymob/pay_with_paymob.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class BookingPayment extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -45,29 +42,6 @@ class _BookingPaymentState extends State<BookingPayment> {
   PaymentMethodType? selectedMethod;
   bool isLoading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    PaymentData.initialize(
-      apiKey: AppConstants.apiKey,
-      iframeId: AppConstants.iFrameId,
-      integrationCardId: AppConstants.onlineCardIdIntegrationId,
-      integrationMobileWalletId: AppConstants.mobileWalletIntegrationId,
-      userData: UserData(
-        email: "userss@email.com",
-        phone: "0123456789",
-        name: "FirstName",
-        lastName: "LastName",
-      ),
-      style: Style(
-        primaryColor: AppColors.mainColor,
-        scaffoldColor: Colors.white,
-        appBarBackgroundColor: AppColors.mainColor,
-        appBarForegroundColor: Colors.white,
-      ),
-    );
-  }
-
   late AppointenentSchedualCubit appointmentCubit;
 
   @override
@@ -77,6 +51,8 @@ class _BookingPaymentState extends State<BookingPayment> {
   }
 
   Future<void> makePayment() async {
+    if (isLoading) return;
+
     final DoctorsModel doctor = widget.data['doctor'];
     final String date = widget.data['appointment_date'];
     final String time = widget.data['appointment_time'];
@@ -117,138 +93,52 @@ class _BookingPaymentState extends State<BookingPayment> {
       return;
     }
 
-    // Function to handle payment failure
-    Future<void> handlePaymentFailure() async {
-      try {
-        // Add payment record with failure status
-        final paymentData = {
-          "doctor": doctor.id,
-          "patient": finalPatientId,
-          "price": "200",
-          "payment_status": "failure"
-        };
-
-        await appointmentCubit.addPayment(
-            data: paymentData,
-            path: "${AppConstants.baseRestUrl}rpc/add_payment_history");
-
-        HelperMethods.showCustomSnackBarError(
-            context, 'Payment failed. Please try again.');
-
-        log("Payment failed and recorded");
-      } catch (e) {
-        log("Failed to record payment failure: $e");
-        HelperMethods.showCustomSnackBarError(
-            context, 'Payment failed and could not be recorded.');
+    setState(() => isLoading = true);
+    try {
+      final bookingError = await appointmentCubit.bookAppointment(
+        data: appointmentData,
+        path: "${AppConstants.baseRestUrl}appointments",
+      );
+      if (bookingError != null) {
+        throw Exception(bookingError);
       }
-    }
 
-    // Function to handle successful payment operations
-    Future<void> handlePaymentSuccess() async {
-      try {
-        // Book the appointment
-        await appointmentCubit.bookAppointment(
-          data: appointmentData,
-          path: "${AppConstants.baseRestUrl}appointments",
-        );
-
-        // Add payment record with success status
-        final paymentData = {
+      final paymentError = await appointmentCubit.addPayment(
+        data: {
           "doctor": doctor.id,
           "patient": finalPatientId,
           "price": "200",
-          "payment_status": "success"
-        };
+          "payment_status": "success",
+        },
+        path: "${AppConstants.baseRestUrl}rpc/add_payment_history",
+      );
+      if (paymentError != null) {
+        throw Exception(paymentError);
+      }
 
-        await appointmentCubit.addPayment(
-            data: paymentData,
-            path: "${AppConstants.baseRestUrl}rpc/add_payment_history");
-
-        // Create a conversation between doctor and patient
-        await context.read<ChatCubit>().createConversation(
-              doctorId: doctor.id ?? '',
-              patientId: finalPatientId,
-            );
-
-        // Navigate to success page
-        if (context.mounted) {
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            Routes.paymentSuccess,
-            (route) => false,
-            arguments: doctor,
+      if (!mounted) return;
+      await context.read<ChatCubit>().createConversation(
+            doctorId: doctor.id ?? '',
+            patientId: finalPatientId,
           );
 
-          HelperMethods.showCustomSnackBarSuccess(
-              context, 'Payment successful!');
-        }
-      } catch (e) {
-        log("Payment success handling error: $e");
-        // If anything fails during success handling, record as failure
-        await handlePaymentFailure();
-      }
-    }
-
-    if (selectedMethod == PaymentMethodType.creditCard) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => PaymentView(
-            onPaymentSuccess: () async {
-              await handlePaymentSuccess();
-            },
-            onPaymentError: () async {
-              await handlePaymentFailure();
-            },
-            price: 200,
-          ),
-        ),
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.paymentSuccess,
+        (route) => false,
+        arguments: doctor,
       );
-      return;
-    }
-   
-
-    // InstaPay logic
-    final String instaPayUrl =
-        "${ doctor.instapayLink}";
-    const fallbackUrl =
-        "https://play.google.com/store/apps/details?id=com.egyptianbanks.instapay";
-    final uri = Uri.parse(instaPayUrl);
-    final fallbackUri = Uri.parse(fallbackUrl);
-
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-      } else {
-        await launchUrl(fallbackUri, mode: LaunchMode.externalApplication);
-      }
-
-      // For InstaPay, show confirmation dialog to verify payment success
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          title: Text('Payment Confirmation'),
-          content: Text('Did you complete the InstaPay payment successfully?'),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(context);
-                await handlePaymentFailure();
-              },
-              child: Text('No, Failed'),
-            ),
-            TextButton(
-              onPressed: () async {
-                await handlePaymentSuccess();
-              },
-              child: Text('Yes, Successful'),
-            ),
-          ],
-        ),
-      );
+      HelperMethods.showCustomSnackBarSuccess(
+          context, 'Test payment completed successfully!');
     } catch (e) {
-      log("InstaPay launch error: $e");
-      await handlePaymentFailure();
+      log("Test payment error: $e");
+      if (mounted) {
+        HelperMethods.showCustomSnackBarError(
+            context, 'Could not complete the booking. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
@@ -298,8 +188,8 @@ class _BookingPaymentState extends State<BookingPayment> {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24.w),
                   child: CustomButton(
-                    buttonAction: makePayment,
-                    buttonText: 'Pay Now',
+                    buttonAction: isLoading ? () {} : makePayment,
+                    buttonText: isLoading ? 'Processing...' : 'Pay Now',
                     borderRadius: 12.r,
                     textStyle: AppTextStyles.poppinsWhite(16, FontWeight.w500),
                     height: 48.h,

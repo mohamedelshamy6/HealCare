@@ -77,12 +77,26 @@ class _PatientContinueSignupScreenState
             }
             if (state is SignUpSuccess) {
               Navigator.pop(context);
-              CacheHelper().saveSecuredData(
-                  key: 'accessToken', value: state.signUpModel!.accessToken!);
-              CacheHelper().saveSecuredData(
-                  key: 'refreshToken', value: state.signUpModel!.refreshToken!);
-              CacheHelper().saveData(
-                  key: 'patient_Id', value: state.signUpModel!.user!.id);
+              final signUp = state.signUpModel;
+              final user = signUp?.user;
+              if (user?.id == null) {
+                HelperMethods.showCustomSnackBarError(
+                    context, 'Unable to create the account. Please try again.');
+                return;
+              }
+              if (signUp?.accessToken == null || signUp?.refreshToken == null) {
+                HelperMethods.showCustomSnackBarSuccess(
+                    context, 'Check your email to confirm your account.');
+                Navigator.pushNamedAndRemoveUntil(
+                    context, Routes.loginScreen, (route) => false,
+                    arguments: 'patient');
+                return;
+              }
+              await CacheHelper().saveSecuredData(
+                  key: 'accessToken', value: signUp!.accessToken!);
+              await CacheHelper().saveSecuredData(
+                  key: 'refreshToken', value: signUp.refreshToken!);
+              await CacheHelper().saveData(key: 'patient_Id', value: user!.id);
 
               if (image != null) {
                 const bucketName = 'patients-media';
@@ -104,10 +118,11 @@ class _PatientContinueSignupScreenState
                 });
               }
 
-              context.read<PatientsCubit>().addPatient(
+              final addPatientError =
+                  await context.read<PatientsCubit>().addPatient(
                 '${AppConstants.baseRestUrl}patients',
                 {
-                  'id': state.signUpModel?.user?.id,
+                  'id': user.id,
                   'email': widget.email,
                   'name': widget.name,
                   'image': imageUrl,
@@ -120,33 +135,33 @@ class _PatientContinueSignupScreenState
                   'blood_type': bloodSelectedValue,
                   'medical_history': medicalController.text,
                 },
-              ).then((value) async {
-                final patient = PatientsModel(
-                  id: state.signUpModel!.user!.id,
-                  name: widget.name,
-                  email: state.signUpModel!.user!.email,
-                  image: imageUrl,
-                  age: int.tryParse(ageConotroller.text) ?? 0,
-                  weight: int.tryParse(weightController.text) ?? 0,
-                  height: int.tryParse(heightCoontroller.text) ?? 0,
-                  address: addressController.text,
-                  disease: diseaseSelectedValue,
-                  gender: genderSelectedValue,
-                  bloodType: bloodSelectedValue,
-                  medicalHistory: medicalController.text,
-                );
-                await UserCacheHelper.cachePatientData(patient);
-                Navigator.pushNamedAndRemoveUntil(
-                    context, Routes.bottomNavBar, (route) => false,
-                    arguments: 'patient');
-                CacheHelper().saveData(key: 'role', value: 'patient');
-                CacheHelper().saveData(
-                    key: 'userId', value: state.signUpModel!.user!.id);
-              }).onError((_, error) {
-                HelperMethods.showCustomSnackBarError(
-                    context, ErrorMessages.errorMessage(error.toString()));
-                return null;
-              });
+              );
+              if (addPatientError != null) {
+                if (!context.mounted) return;
+                HelperMethods.showCustomSnackBarError(context, addPatientError);
+                return;
+              }
+
+              final patient = PatientsModel(
+                id: user.id,
+                name: widget.name,
+                email: user.email,
+                image: imageUrl,
+                age: int.tryParse(ageConotroller.text) ?? 0,
+                weight: int.tryParse(weightController.text) ?? 0,
+                height: int.tryParse(heightCoontroller.text) ?? 0,
+                address: addressController.text,
+                disease: diseaseSelectedValue,
+                gender: genderSelectedValue,
+                bloodType: bloodSelectedValue,
+                medicalHistory: medicalController.text,
+              );
+              await UserCacheHelper.cachePatientData(patient);
+              Navigator.pushNamedAndRemoveUntil(
+                  context, Routes.bottomNavBar, (route) => false,
+                  arguments: 'patient');
+              CacheHelper().saveData(key: 'role', value: 'patient');
+              CacheHelper().saveData(key: 'userId', value: user.id);
             }
             if (state is SignUpFailure) {
               Navigator.pop(context);

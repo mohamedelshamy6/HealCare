@@ -20,7 +20,13 @@ class SignUpModel {
     expiresIn = json['expires_in'];
     expiresAt = json['expires_at'];
     refreshToken = json['refresh_token'];
-    user = json['user'] != null ? User.fromJson(json['user']) : null;
+    // Supabase returns a session wrapper when email confirmation is disabled,
+    // and a flat user object when confirmation is required.
+    user = json['user'] != null
+        ? User.fromJson(json['user'])
+        : json['id'] != null
+            ? User.fromJson(json)
+            : null;
   }
 }
 
